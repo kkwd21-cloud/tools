@@ -51,11 +51,11 @@ function cs(lx){if(lx.chantSet==null||!CHANTS[lx.chantSet])lx.chantSet=pickC();r
 function chantName(lx){return cs(lx)[0]}
 function chantRoll(lx){var o=lx.chantSet,n=o;while(n===o||n==null)n=pickC();lx.chantSet=n;return CHANTS[n][0]}
 function chantTail(c){var u=c[1],v=c[2],w=c[3];if(c[4])return rnd([u+'~ '+u+'~',u+'~ '+v+'~~',u+'~ ('+u+'~)',u+'~ '+u+'~\n('+w+'...)',u+' '+u+' '+v+'~']);return rnd([u+'~ '+u+'~',u+'~ '+v+'~',u+' '+u+' '+v+'~'])}
-function chantIntro(lx){if(!lx||lx.chant!=='mid'&&lx.chant!=='strong')return '';var c=cs(lx);if(c[5]==='whistle')return '[Whistle: '+c[3]+']';if(c[5]==='clap')return '[Percussion: '+c[3]+']';if(c[5]==='choir')return '('+c[3]+')';if(c[5]==='scat')return '('+c[3]+')';return lx.chant==='strong'?'('+c[1]+'~)\n('+c[3]+'...)':'('+c[1]+'... '+c[1]+'...)'}
+function chantIntro(lx){if(!lx||lx.chant!=='mid'&&lx.chant!=='strong')return '';var c=cs(lx);if(c[5]==='whistle')return '[Whistle: whistling the chorus melody, '+c[3]+']';if(c[5]==='clap')return '[Percussion: '+c[3]+']';if(c[5]==='choir')return '('+c[3]+')';if(c[5]==='scat')return '('+c[3]+')';return lx.chant==='strong'?'('+c[1]+'~)\n('+c[3]+'...)':'('+c[1]+'... '+c[1]+'...)'}
 function chantPost(k,s,lx){
   var m=lx.chant;if(!m||m==='off')return s;var c=cs(lx),u=c[1],v=c[2],w=c[3],L=s.split('\n');
   if(c[5]){var ty=c[5];
-    if(ty==='whistle'){if(k==='chorus'){L.push('[Whistle: '+u+']')}else if(k==='outro'&&m!=='lite')L.push('[Whistle: '+v+']');}
+    if(ty==='whistle'){if(k==='chorus'){L.push('[Whistle: whistling the chorus melody, '+u+']')}else if(k==='outro'&&m!=='lite')L.push('[Whistle: whistling the chorus melody, '+v+']');}
     else if(ty==='clap'){if(k==='chorus'){L.unshift('[Percussion: '+u+']')}else if(k==='pre'&&m==='strong')L.push('[Percussion: '+w+']');else if(k==='outro'&&m!=='lite')L.push('[Percussion: '+v+']');}
     else if(ty==='choir'){if(k==='chorus'){if(m==='strong'&&L.length>2)L.splice(2,0,'('+w+')');L.push('('+u+')')}else if(k==='pre'&&m==='strong')L.push('('+w+')');else if(k==='outro'&&m!=='lite')L.push('('+v+')');}
     else if(ty==='scat'){if(k==='chorus'){L.push(u+', '+v)}else if(k==='outro'&&m!=='lite')L.push(w+'~')}
@@ -88,7 +88,7 @@ function tag(id,baseTag,hintText,lx,ctx){
   if(lx.duet){var v=duetV(id,ctx.lead);if(v)t+=' - '+v}
   return '['+t+(hintText?': '+hintText:'')+']'}
 /* 스타일 문구에 붙일 키워드 */
-function styleTokens(lx){var o=[];var _ct=(lx.chant&&lx.chant!=='off')?(cs(lx)[5]||''):'';var _CT={whistle:'whistled melody chant hook',choir:'layered choir oohs and aahs chant',scat:'jazzy scat chant vocals',clap:'handclap and stomp chant rhythm'};if(_ct){o.push(_CT[_ct]);lx=Object.assign({},lx,{chant:'off'})}if(lx.rap==='v1')o.push('opens with a Korean rap verse, hip-hop flow');else if(lx.rap!=='off')o.push('rap verse');if(lx.en==='hook')o.push('English hook');else if(lx.en!=='off')o.push('bilingual lyrics with English lines');if(lx.duet)o.push('male and female duet');if(lx.chant==='lite')o.push('catchy sing-along chant hook');else if(lx.chant==='mid')o.push('sing-along chant hook, hummed intro and outro');else if(lx.chant==='strong')o.push('big group sing-along chants, call-and-response shouts');return o}
+function styleTokens(lx){var o=[];var _ct=(lx.chant&&lx.chant!=='off')?(cs(lx)[5]||''):'';var _CT={whistle:'whistled chorus melody chant hook',choir:'layered choir oohs and aahs chant',scat:'jazzy scat chant vocals',clap:'handclap and stomp chant rhythm'};if(_ct){o.push(_CT[_ct]);lx=Object.assign({},lx,{chant:'off'})}if(lx.rap==='v1')o.push('opens with a Korean rap verse, hip-hop flow');else if(lx.rap!=='off')o.push('rap verse');if(lx.en==='hook')o.push('English hook');else if(lx.en!=='off')o.push('bilingual lyrics with English lines');if(lx.duet)o.push('male and female duet');if(lx.chant==='lite')o.push('catchy sing-along chant hook');else if(lx.chant==='mid')o.push('sing-along chant hook, hummed intro and outro');else if(lx.chant==='strong')o.push('big group sing-along chants, call-and-response shouts');return o}
 /* 후렴 마지막에 제목 한 줄 (복사 결과에만 반영) */
 function withTitle(k,t,title,lx){return(lx.tit&&k==='chorus'&&title&&t.indexOf(title)<0)?t+'\n'+title:t}
 window.DuskLyx={chantName:chantName,chantRoll:chantRoll,chantIntro:chantIntro,CHANTS:CHANTS,SECDEF:SECDEF,ARC:ARC,def:def,on:on,preset:preset,presetOf:presetOf,secs:secs,pool:pool,post:post,soloTag:soloTag,duetV:duetV,hint:hint,tag:tag,styleTokens:styleTokens,withTitle:withTitle,theme:X};
