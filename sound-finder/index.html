@@ -1823,7 +1823,7 @@ window.__sfTest={buildBar:buildBar,makeSpec:makeSpec,mkBus:mkBus,mkVinyl:mkVinyl
 
 /* ---------- lyrics + title (in page) ---------- */
 var LY=D.lyr,LS={texts:{},locked:{},titles:[],title:'',short:false,hints:false,rhythm:false,g:null,inst:null};
-var LXE=window.DuskLyx;window.__sfHum=function(){var k=(tone==='story'&&LS.story&&LS.story.k)||'';if(k)return k==='d'||k==='g';try{return lMoodB()==='sad'}catch(e){return false}};
+var LXE=window.DuskLyx;window.__sfChMood=function(){try{var st=(document.getElementById('cPhrase')||{}).value||'';if(/\b(?:jazz|neo-soul|soul|r&b|bossa|swing|lounge)\b/i.test(st))return 'jazz';var k=(tone==='story'&&LS.story&&LS.story.k)||'';if(k)return (k==='d'||k==='g')?'sad':(k==='u'||k==='f')?'up':'';try{if(lMoodB()==='sad')return 'sad'}catch(e){}if(/\b(?:upbeat|dance|energetic|bright|cheerful|happy|party)\b/i.test(st))return 'up';return ''}catch(e){return ''}};window.__sfHum=function(){var k=(tone==='story'&&LS.story&&LS.story.k)||'';if(k)return k==='d'||k==='g';try{return lMoodB()==='sad'}catch(e){return false}};
 var LX=LXE.def();
 Object.keys(LXE.SECDEF).forEach(function(k){LY.secdef[k]=LXE.SECDEF[k]});
 var SHORTSEC=['intro','verse1','chorus','verse2','chorus2','chorusF','outro'];
