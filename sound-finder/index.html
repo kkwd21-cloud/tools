@@ -1222,7 +1222,28 @@ function clearLines(t){try{var L=t.split('\n'),rap=false,out=[];L.forEach(functi
   var y=x.trim();if(rap||!y||/^\(|[A-Za-z]{3,}/.test(y)||y.length<=20||y.indexOf(' ')<0){out.push(x);return}
   var mid=Math.floor(y.length/2),best=-1,bs=1e9;for(var i=6;i<y.length-5;i++){if(y[i]!==' ')continue;var pw=y.slice(0,i).split(' ').pop(),nw=y.slice(i+1).split(' ')[0],sc=Math.abs(i-mid)-(/(?:고|서|며|데|면|지만|니까|도|게|듯)$/.test(pw)?4:0)+(/[어아여워해]$/.test(pw)&&/^(?:보|주|버|놓|두|있|싶|가|오|내|봐)/.test(nw)?6:0);if(sc<bs){bs=sc;best=i}}
   if(best<6||y.length-best<6){out.push(x);return}out.push(y.slice(0,best));out.push(y.slice(best+1))});return out.join('\n')}catch(e){return t}}
-function build(){return autoWrap(function(){return clearFix(genFix(voxSp(voxKid(huskApply(voxApply(build0()))))))})}
+
+/* 이야기 종류(신나는·코믹·사이다)를 고르면 곡 스타일도 그 분위기로 맞춤 */
+var MOODK={u:{tok:'upbeat bright pop, bouncy groove, handclaps, cheerful and playful',bpm:[112,124]},
+ f:{tok:'playful upbeat pop, quirky bouncy rhythm, cheerful and witty',bpm:[110,122]},
+ c:{tok:'confident mid-tempo pop, punchy drums, bold and empowered',bpm:[98,108]}};
+var MOODB=typeof WeakMap==='function'?new WeakMap():null;
+function moodBpm(M){var key=LS.story,v=MOODB&&MOODB.get(key);if(!v||v.k!==LS.story.k){v={k:LS.story.k,b:M.bpm[0]+Math.floor(Math.random()*(M.bpm[1]-M.bpm[0]+1))};if(MOODB)MOODB.set(key,v)}return v.b}
+function moodFix(p){try{if(tone!=='story'||!LS||!LS.story)return p;var k=LS.story.k||'',M=MOODK[k];if(!M)return p;
+  var lim0=p.length<=200,t=p.split(', '),VR=/\b(?:vocals?|voice|singer)\b/i,first=-1;t.forEach(function(x,j){if(first<0&&VR.test(x))first=j});
+  var SAD=/\b(?:slow|ballad|chamber|cinematic|restrained|hushed|melanchol\w*|longing|wistful|tender|quiet verses?|stripped-back|spacious hall|hall reverb|unhurried|bittersweet|somber|sombre|tearful|sorrow\w*|heartbreak\w*|mournful|aching|yearning|lonely|emotional arc|swell|soft strings|felt piano|solo cello|cello|intimate and)\b/i;
+  var o=[];t.forEach(function(x,j){if(/^tempo \d+/i.test(x)){o.push('tempo '+moodBpm(M)+' bpm');return}
+    if(/fingerpicked/i.test(x)&&k!=='c'){o.push(x.replace(/fingerpicked/i,'bright strummed'));return}
+    if(/^[A-G](?:#|b)? minor$/.test(x)){o.push(x.replace('minor','major'));return}
+    if(/soft and sweet/i.test(x)){o.push(x.replace(/soft and sweet/i,'bright and lively'));return}
+    if(j===first){o.push(x.replace(/\b(?:soft|gentle|breathy|tender|hushed)\b/gi,'bright').replace(/\bbright (?:and )?bright\b/gi,'bright'));return}
+    if(SAD.test(x))return;o.push(x)});
+  var ins=Math.min(first>=0?first+1:1,o.length);while(ins<o.length&&!VR.test(o[ins-1])===false&&/\b(?:soft and sweet|low and resonant|close-mic|innocent|bright and airy|soaring high notes)\b/i.test(o[ins]))ins++;
+  o.splice(ins,0,M.tok);
+  if(!o.some(function(x){return /^tempo \d+/i.test(x)}))o.push('tempo '+moodBpm(M)+' bpm');
+  var r=o.join(', ');if(lim0){var prot=/upbeat|playful|confident|children's choir|trembling emotional|girl-like|rap verse|chant|sung in|tempo/i;while(r.length>200&&o.length>3){var q2=-1;for(var q=o.length-1;q>0;q--){if(q!==first&&!prot.test(o[q])){q2=q;break}}if(q2<0)break;o.splice(q2,1);r=o.join(', ')}}
+  return r}catch(e){return p}}
+function build(){return autoWrap(function(){return clearFix(moodFix(genFix(voxSp(voxKid(huskApply(voxApply(build0())))))))})}
 function build0(){
   if(rcOn()){var _b=RC.ex?RC.en.split(', '):[rcVoice()].concat(RC.en.split(', ')),_t=qkTok();if(INX)_b=instSwap(_b);/*rapstyle*/LXE.styleTokens(LX).filter(function(x){return /rap verse|chant/i.test(x)}).reverse().forEach(function(x){_t.unshift(x)});_t.push('tempo '+RC.bpm+' bpm');if(ENG)_t.push('sung in English');else if(ko)_t.push('sung in Korean');while(_b.length>3&&_b.concat(_t).join(', ').length>(RC.q?520:200))_b.pop();return _b.concat(_t).join(', ')}
   var PC=prec(),parts=PC?PC.it.slice():baseItems(),tn=(tone&&TN[tone])?TN[tone]:null;
@@ -2211,7 +2232,8 @@ $('#mkBtn').addEventListener('click',function(){
   var v=mix&&ratio==='b'?mix.v:pv(cur);
   var vocal=({male:'male',female:'female',duet:'duet'})[v]||'auto';
   histAdd('s',$('#cPhrase').value);histAdd('t',LS.title);
-  go({genre:cur.g,vocal:vocal,bpm:mid(cur.b),style:$('#cPhrase').value,label:mix?cur.n+' × '+mix.n:cur.n,theme:theme,lang:'ko',title:LS.title,lyrics:lInst()?'':lyrText()});
+  var _bp=mid(cur.b);try{var _mt=/tempo (\d+) bpm/.exec($('#cPhrase').value||'');if(_mt&&tone==='story'&&LS.story&&MOODK[LS.story.k])_bp=+_mt[1]}catch(e){}
+  go({genre:cur.g,vocal:vocal,bpm:_bp,style:$('#cPhrase').value,label:mix?cur.n+' × '+mix.n:cur.n,theme:theme,lang:'ko',title:LS.title,lyrics:lInst()?'':lyrText()});
 });
 
 /* ---------- browse ---------- */
