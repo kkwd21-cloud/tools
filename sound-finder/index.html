@@ -1239,11 +1239,35 @@ function moodFix(p){try{if(tone!=='story'||!LS||!LS.story)return p;var k=LS.stor
     if(j===first){o.push(x.replace(/\b(?:soft|gentle|breathy|tender|hushed)\b/gi,'bright').replace(/\bbright (?:and )?bright\b/gi,'bright'));return}
     if(SAD.test(x))return;o.push(x)});
   var ins=Math.min(first>=0?first+1:1,o.length);while(ins<o.length&&!VR.test(o[ins-1])===false&&/\b(?:soft and sweet|low and resonant|close-mic|innocent|bright and airy|soaring high notes)\b/i.test(o[ins]))ins++;
-  o.splice(ins,0,M.tok);
+  o.splice(ins,0,(FORM&&(FMSTY[LS.story.st]||FMSTY[LS.story.fm]))?M.tok.split(', ').slice(0,2).join(', '):M.tok);
   if(!o.some(function(x){return /^tempo \d+/i.test(x)}))o.push('tempo '+moodBpm(M)+' bpm');
   var r=o.join(', ');if(lim0){var prot=/upbeat|playful|confident|children's choir|trembling emotional|girl-like|rap verse|chant|sung in|tempo/i;while(r.length>200&&o.length>3){var q2=-1;for(var q=o.length-1;q>0;q--){if(q!==first&&!prot.test(o[q])){q2=q;break}}if(q2<0)break;o.splice(q2,1);r=o.join(', ')}}
   return r}catch(e){return p}}
-function build(){return autoWrap(function(){return clearFix(moodFix(genFix(voxSp(voxKid(huskApply(voxApply(build0())))))))})}
+
+/* 가사 형식(반복형·특별한 가사)마다 곡 스타일도 다르게 */
+var FMSTY={
+ rev:['lo-fi indie pop, tape-rewind and reversed guitar textures, warm Rhodes','dream pop, reversed reverb swells, shimmering guitars, soft drum machine','cinematic electronic pop, rewinding tape effect in the intro, pulsing synth bass, airy pads'],
+ pun:['witty indie folk-pop, clean electric guitar, brushed snare, playful phrasing','city pop, groovy bass, crisp Rhodes, light funky guitar','jazzy acoustic pop, upright bass, swing brushes, muted trumpet accents'],
+ obj:['whimsical chamber pop, music box and glockenspiel, pizzicato strings','toy piano indie pop, ukulele, soft handclaps, warm bass','fairytale acoustic pop, celesta, harp arpeggios, light woodwinds'],
+ hook:['catchy Korean pop, repeated sing-along hook chorus, punchy drums, bright synth pads','modern K-indie band, earworm chorus hook, driving electric guitar, steady drums'],
+ say:['intimate acoustic R&B, conversational phrasing, warm electric piano, soft finger snaps','bedroom pop, close conversational delivery, mellow guitar, lo-fi beat'],
+ time:['piano pop with a ticking-clock pulse, layers building each section','indie pop with a clock-tick rhythm, warm bass, rising synth'],
+ ask:['soft indie pop, call-and-response phrasing, airy guitar, gentle groove','neo-soul pop, questioning phrasing, warm keys, laid-back groove']};
+var FMST_N=function(x){return String(x).toLowerCase().replace(/\b(?:fe)?male\b/g,'').replace(/\s+/g,' ').trim()};
+var FMST_TOK=null,FMSTB=typeof WeakMap==='function'?new WeakMap():null;
+function formFix(p){try{if(tone!=='story'||!FORM||!LS||!LS.story)return p;var S=LS.story,key=S.st||S.fm,L=FMSTY[key];if(!L)return p;
+  if(!FMST_TOK){FMST_TOK={};["cinematic chamber ballad", "drums entering at the second verse and building into the last chorus", "fingerpicked nylon guitar", "fingerpicked steel-string guitar with warm piano", "gentle strings rising in the final chorus", "gentle upright bass", "husky male vocal", "intimate and heartfelt", "intimate and unhurried", "intimate close-mic voice", "light brushed drums", "light strings in the last chorus", "mid-tempo band ballad", "narrative piano ballad", "narrative singer-songwriter ballad", "restrained emotional female vocal", "slow string swell in the last chorus", "soft acoustic guitar ballad", "soft male storytelling vocal", "soft strings rising in the final chorus", "solo piano and cello", "spacious hall reverb", "storytelling female vocal with clear diction", "storytelling vocal with clear diction", "tender female storytelling vocal", "warm acoustic folk", "warm grand piano", "warm piano and acoustic guitar"].forEach(function(x){FMST_TOK[FMST_N(x)]=1})}
+  var v=FMSTB&&FMSTB.get(S);if(v==null){v=Math.floor(Math.random()*L.length);if(FMSTB)FMSTB.set(S,v)}
+  var t=p.split(', '),VR=/\b(?:vocals?|voice|singer)\b/i,first=-1;t.forEach(function(x,j){if(first<0&&VR.test(x))first=j});
+  var nv=t.filter(function(x){return VR.test(x)}).length;var o=[],ins=-1;t.forEach(function(x,j){if((j!==first||nv>1)&&FMST_TOK[FMST_N(x)]){if(ins<0)ins=o.length;return}o.push(x)});
+  if(ins<0)ins=Math.min(first>=0?first+1:1,o.length);
+  var add=L[v%L.length].split(', ');if(S.k==='d')add.push('bittersweet mood');
+  [].splice.apply(o,[ins,0].concat(add));
+  var r=o.join(', ');if(p.length<=200){var keep=new RegExp(add.slice(0,2).map(function(x){return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+'|tempo|diction|sung in|rap|chant|choir|trembl','i');while(r.length>200&&o.length>3){var q2=-1;for(var q=o.length-1;q>0;q--){if(q!==first&&!keep.test(o[q])){q2=q;break}}if(q2<0)break;o.splice(q2,1);r=o.join(', ')}}
+  return r}catch(e){return p}}
+function formTidy(p){try{if(tone!=='story'||!FORM)return p;var t=p.split(', '),seen={},o=[];var hasV=t.some(function(x){return /\b(?:vocals|voice)\b/i.test(x)&&!/storytelling/i.test(x)});
+  t.forEach(function(x){var n=x.toLowerCase();if(seen[n])return;seen[n]=1;if(hasV&&/^storytelling (?:(?:fe)?male )?vocal with clear diction$/i.test(x))return;o.push(x)});return o.join(', ')}catch(e){return p}}
+function build(){return autoWrap(function(){return formTidy(clearFix(moodFix(formFix(genFix(voxSp(voxKid(huskApply(voxApply(build0())))))))))})}
 function build0(){
   if(rcOn()){var _b=RC.ex?RC.en.split(', '):[rcVoice()].concat(RC.en.split(', ')),_t=qkTok();if(INX)_b=instSwap(_b);/*rapstyle*/LXE.styleTokens(LX).filter(function(x){return /rap verse|chant/i.test(x)}).reverse().forEach(function(x){_t.unshift(x)});_t.push('tempo '+RC.bpm+' bpm');if(ENG)_t.push('sung in English');else if(ko)_t.push('sung in Korean');while(_b.length>3&&_b.concat(_t).join(', ').length>(RC.q?520:200))_b.pop();return _b.concat(_t).join(', ')}
   var PC=prec(),parts=PC?PC.it.slice():baseItems(),tn=(tone&&TN[tone])?TN[tone]:null;
