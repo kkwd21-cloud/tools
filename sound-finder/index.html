@@ -1215,8 +1215,12 @@ function clearFix(p){try{var lim0=p.length<=200,t=p.split(', '),VR=/\b(?:vocals?
   var dream=/dreamy breathy vocals/i.test(t[first]||'');
   var o=[];t.forEach(function(x,j){if(j===first){o.push(dream?x:x.replace(/\b(?:hazy|washed[- ]out|muffled)\s+/ig,''));return}if(BL.test(x)&&!/dreamy breathy/i.test(x))return;o.push(x)});
   var tag=(typeof ENG!=='undefined'&&ENG)?'clear diction, vocals upfront in the mix':'clear Korean diction, vocals upfront in the mix';
+  var fo=-1;o.forEach(function(x,j){if(fo<0&&VR.test(x))fo=j});var husk=fo>=0&&/\b(?:husky|raspy)\b/i.test(o[fo]||'')&&!/\b(?:soft|airy|hushed|mystical|hazy)\s+husky\b/i.test(o[fo]||'');
+  if(husk){o[fo]=o[fo].replace(/^(?:raw |bold |deep )?husky\b/i,function(m){return /raspy/i.test(o[fo])?m:'raspy '+m.replace(/^\s+/,'')});
+    tag=(typeof ENG!=='undefined'&&ENG)?'distinct diction, vocals upfront in the mix':'distinct Korean pronunciation, vocals upfront in the mix';
+    if(!o.some(function(x){return /gritty|smoky|hoarse/i.test(x)}))o.splice(fo+1,0,'gritty smoky hoarse texture');}
   if(!o.some(function(x){return /vocals upfront/i.test(x)})){var _vp=(VOXG?'a, b, c':(VOXS&&VSP[VOXS]?VSP[VOXS]:'x')).split(', ').length-1;var ins=Math.min(first>=0?first+1+_vp:1,o.length);o.splice(ins,0,tag)}
-  var r=o.join(', ');if(lim0){var prot=/clear (?:korean )?diction|children's choir|trembling emotional|girl-like|rap verse|chant|sung in|tempo/i;while(r.length>200&&o.length>3){var k=-1;for(var q=o.length-1;q>0;q--){if(q!==first&&!prot.test(o[q])){k=q;break}}if(k<0)break;o.splice(k,1);r=o.join(', ')}}
+  var r=o.join(', ');if(lim0){var prot=/clear (?:korean )?diction|distinct (?:korean )?(?:pronunciation|diction)|gritty smoky|children's choir|trembling emotional|girl-like|rap verse|chant|sung in|tempo/i;while(r.length>200&&o.length>3){var k=-1;for(var q=o.length-1;q>0;q--){if(q!==first&&!prot.test(o[q])){k=q;break}}if(k<0)break;o.splice(k,1);r=o.join(', ')}}
   return r}catch(e){return p}}
 function clearLines(t){try{var L=t.split('\n'),rap=false,out=[];L.forEach(function(x){var m=x.match(/^\[([^\]]*)\]/);if(m){rap=/\bRap\b/i.test(m[1]);out.push(x);return}
   var y=x.trim();if(rap||!y||/^\(|[A-Za-z]{3,}/.test(y)||y.length<=20||y.indexOf(' ')<0){out.push(x);return}
