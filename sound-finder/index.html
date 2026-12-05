@@ -3246,7 +3246,7 @@ function all(){return DEF.filter(function(c){return !S.hide[c.id]}).concat(S.min
 function stat(id){return S.st[id]||(S.st[id]={g:0,m:0,b:0,link:'',memo:''})}
 function score(c){var s=S.st[c.id];return s?(s.g-s.b):0}
 function sorted(){var A=all().map(function(c,i){return {c:c,i:i}});
- A.sort(function(a,b){var pa=S.pin[a.c.id]?1:0,pb=S.pin[b.c.id]?1:0;if(pa!==pb)return pb-pa;var d=score(b.c)-score(a.c);if(d)return d;return a.i-b.i});return A.map(function(x){return x.c})}
+ A.sort(function(a,b){var pa=S.pin[a.c.id]?2:(a.c.id==='trend'?1:0),pb=S.pin[b.c.id]?2:(b.c.id==='trend'?1:0);if(pa!==pb)return pb-pa;var d=score(b.c)-score(a.c);if(d)return d;return a.i-b.i});return A.map(function(x){return x.c})}
 var EXP=false,MIX=false,PICK=[],LASTIDS=null;
 function find(id){return all().filter(function(c){return c.id===id})[0]}
 var BQ_V={female:'expressive female lead vocal, natural breath, smooth sustained notes',male:'warm expressive male lead vocal, controlled dynamics, smooth sustained notes',duet:'male and female lead vocals blending in close harmony, natural breath',group:'tight group vocal harmonies, layered backing vocals'};
