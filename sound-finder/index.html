@@ -473,6 +473,7 @@ details.pk>summary .note{display:block;margin-top:4px}
 .pp-go:hover b{color:var(--accent2)}
 .pp-mx{font-size:12px;color:var(--muted);white-space:nowrap}
 .ppd{font-size:12.5px;color:var(--muted);line-height:1.5}
+.ppnow{font-size:13.5px;font-weight:700;color:var(--accent2);line-height:1.45;word-break:keep-all}
 .ppm{font-size:12px;color:var(--muted);min-height:1em}
 .ppb{background:rgba(var(--rgb),.18);color:var(--accent2);border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:700}
 .ppmore summary{cursor:pointer;font-size:12px;color:var(--muted)}
@@ -3313,7 +3314,8 @@ function boostEn(c){
 }
 function apply(c){
   if(typeof window.__sfHitGo!=='function'){toast('잠시 뒤에 다시 눌러 주세요');return}
-  if(c.vars&&c.vars.length){var vi;var W=c.vars.length===5?[40,10,15,10,25]:c.vars.map(function(){return 1}),tw=W.reduce(function(x,y){return x+y},0),r=Math.random()*tw;vi=0;while(vi<W.length-1&&r>=W[vi]){r-=W[vi];vi++}if(c.id==='trend'||c.id==='ballad100'){try{var _sk='sf_seq_'+c.id,_sq=parseInt(localStorage.getItem(_sk)||'0',10)||0;vi=((_sq%c.vars.length)+c.vars.length)%c.vars.length;localStorage.setItem(_sk,String((vi+1)%c.vars.length))}catch(e){}}window.__sfVi=vi;c=Object.assign({},c,c.vars[vi])}
+  var _sfKeepY=(c.id==='trend'||c.id==='ballad100')?(window.scrollY||0):null;
+  if(c.vars&&c.vars.length){var vi;var W=c.vars.length===5?[40,10,15,10,25]:c.vars.map(function(){return 1}),tw=W.reduce(function(x,y){return x+y},0),r=Math.random()*tw;vi=0;while(vi<W.length-1&&r>=W[vi]){r-=W[vi];vi++}if(c.id==='trend'||c.id==='ballad100'){try{var _sk='sf_seq_'+c.id,_sq=parseInt(localStorage.getItem(_sk)||'0',10)||0;vi=((_sq%c.vars.length)+c.vars.length)%c.vars.length;localStorage.setItem(_sk,String((vi+1)%c.vars.length));localStorage.setItem('sf_cur_'+c.id,(vi+1)+'/'+c.vars.length+' · '+String(c.vars[vi].ko||'').replace(/ 느낌$/,''))}catch(e){}}window.__sfVi=vi;c=Object.assign({},c,c.vars[vi])}
   S.last=c.id;LASTIDS=null;save();
   if(!c.tn&&!c.mine&&/^(dusk|highballad|highfemale|highsoul|highmusical|highduet|highost|highfalsetto|highacoustic|cinematicindie|chamberpop|soulballad|nylonballad|kballad|ostballad|piano|bandballad|rnb|rockballad|ballad80|duetballad)$/.test(c.id))c=Object.assign({},c,{tn:'story'});
   window.__AUTOON=!!(c.tn==='story')&&!(/여자|남자|듀엣/.test(c.ko||'')||/^(?:highfemale|highduet|duetballad)$/.test(c.id||''));if(window.__AUTOON){var _r=Math.random();window.__AUTOV=_r<.6?'female':(_r<.9?'male':'hf')}
@@ -3326,6 +3328,7 @@ function apply(c){
   if(c.tn){var tb=document.querySelector('#toneChips button[data-t="'+c.tn+'"]');if(tb)tb.click()}
   try{if((c.id==='trend'||c.id==='ballad100')&&window.__sfTrend)window.__sfTrend((c.id==='ballad100'?100:(window.__sfVi<100?0:100))+window.__sfVi)}catch(e){}
   renderLast();render();
+  if(_sfKeepY!=null){var _ky=_sfKeepY,_kf=function(){try{window.scrollTo({top:_ky,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,_ky)}};_kf();setTimeout(_kf,50);setTimeout(_kf,250);setTimeout(_kf,600)}
 }
 function renderLast(){
   var b=$('#ppLast');if(!b)return;var c=S.last&&find(S.last),nm=c?esc(c.ko):'';
@@ -3342,6 +3345,7 @@ function render(){
      +'<div class="pph"><button type="button" class="pp-pin" data-a="pin" aria-pressed="'+pin+'" title="맨 위에 고정">'+(pin?'⭐':'☆')+'</button>'
      +'<button type="button" class="pp-go" data-a="go"><b>'+esc(c.ko)+'</b></button>'
      +(MIX?'<label class="pp-mx"><input type="checkbox" data-a="pick"'+(PICK.indexOf(c.id)>=0?' checked':'')+'> 섞기</label>':'')+'</div>'
+     +((c.id==='trend'||c.id==='ballad100')?(function(){var v='';try{v=localStorage.getItem('sf_cur_'+c.id)||''}catch(e){}return v?'<div class="ppnow">지금: '+esc(v)+'</div>':''})():'')
      +'<div class="ppd">'+esc(c.d||'')+'</div>'
      +'<div class="ppm">'+(mine?'<span class="ppb">내 성공작</span> ':'')+(s.g||s.m||s.b?'<span>👍'+s.g+' 😐'+s.m+' 👎'+s.b+'</span>':'')+'</div>'
      +'<details class="ppmore"><summary>더 보기</summary><div class="ppx">'
