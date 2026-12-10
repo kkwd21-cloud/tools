@@ -569,6 +569,7 @@ header.top a.mc-pill:hover{background:#111;color:#fff}
     <div class="sec-head"><h2><span class="stp">1</span>곡 느낌 고르기</h2><p>가수나 곡 이름을 쓰거나, 🔥 히트곡 느낌을 눌러요. 예: 아이유, 밤편지, Shape of You</p></div>
     <details class="pk" id="insBox" style="margin-bottom:12px"><summary>🎼 연주곡 스타일 <span class="note sm" style="font-weight:400">· 노래 없이 악기 연주만 나와요</span></summary><div class="pkb"><div id="insList" class="ppgrid"></div><p class="note sm" id="insTip" style="margin:0">카드를 누르면 제목·스타일·가사가 자동으로 나와요. 복사해서 수노에 붙여 넣기만 하세요.</p></div></details>
     <details class="pk" id="ppBox" open style="margin-bottom:12px"><summary>🔥 유튜브 인기 스타일 <span class="note sm" style="font-weight:400">· 눌러서 바로 시작해요</span></summary><div class="pkb">
+      <details class="pk" id="favTop" hidden style="margin:0 0 8px"><summary>⭐ 내가 고른 곡 <span class="note sm" id="favCnt" style="font-weight:400"></span></summary><div class="pkb"><div id="favList2" style="display:flex;flex-direction:column;gap:8px"></div></div></details>
       <p class="note sm" id="ppLast" hidden style="margin:0"></p>
       <div id="ppList" class="ppgrid"></div>
       <div class="sfrow" style="gap:6px;flex-wrap:wrap"><button type="button" class="chip" id="ppMore">＋ 더 보기</button><button type="button" class="chip" id="ppMixBtn" aria-pressed="false">🔀 두 개 섞기</button><button type="button" class="chip" id="ppRestore" hidden>숨긴 스타일 되돌리기</button></div>
@@ -602,6 +603,7 @@ header.top a.mc-pill:hover{background:#111;color:#fff}
     <div class="sec-head"><h2><span class="stp">2</span>이런 느낌이에요</h2></div>
     <div class="card2">
       <div class="ctop"><h3 id="cName"></h3><div class="cbadges" id="cBadges"></div></div>
+      <div class="cnav" id="cStarRow"><button type="button" class="chip" id="cStar">⭐ 이 곡 저장</button><span class="note sm" id="cStarMsg"></span></div>
       <div class="cnav" id="cNav" hidden><button type="button" class="chip" data-nav="-1">◀ 이전 곡</button><span class="note sm" id="cNavPos"></span><button type="button" class="chip" data-nav="1">다음 곡 ▶</button></div>
       <p class="note sm" id="cSong" hidden style="margin:0"></p>
       
@@ -2514,11 +2516,13 @@ rpRender();
 /* ---------- 마음에 든 스타일 저장 (내 브라우저에만) ---------- */
 var FVK='dusk_sf_fav_v1';
 function fvGet(){try{var a=JSON.parse(localStorage.getItem(FVK)||'[]');return Array.isArray(a)?a:[]}catch(e){return []}}
-function fvSet(a){try{localStorage.setItem(FVK,JSON.stringify(a.slice(0,60)));return true}catch(e){return false}}
-function fvRender(){var a=fvGet(),box=$('#favBox');if(!box)return;box.hidden=!a.length;$('#favN').textContent=a.length?a.length+'개':'';
+function fvSet(a){try{localStorage.setItem(FVK,JSON.stringify(a.slice(0,200)));return true}catch(e){return false}}
+function fvRender(){try{fvTop()}catch(e){}var a=fvGet(),box=$('#favBox');if(!box)return;box.hidden=!a.length;$('#favN').textContent=a.length?a.length+'개':'';
   $('#favList').innerHTML=a.map(function(x,i){var dt=x.at?new Date(x.at):null,ds=dt?(dt.getMonth()+1)+'/'+dt.getDate():'';return '<div style="display:flex;flex-direction:column;gap:6px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px"><b style="font-size:13px">'+esc(x.t||'(제목 없음)')+'</b><span class="note sm" style="margin:0">'+esc(x.a||'')+(ds?' · '+ds:'')+'</span>'+(x.d?'<span style="font-size:12.5px;line-height:1.6">'+esc(x.d)+'</span>':'')+'<span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;word-break:break-word">'+esc(x.p)+'</span><span class="sfrow"><button type="button" class="b-sub" data-fv="c'+i+'">스타일 복사</button>'+(x.l?'<button type="button" class="b-sub" data-fv="l'+i+'">가사 복사</button><button type="button" class="b-sub" data-fv="f'+i+'">전부 복사</button>':'')+'<button type="button" class="b-sub" data-fv="d'+i+'">삭제</button></span></div>'}).join('')}
 $('#favSave').addEventListener('click',function(){var p=$('#cPhrase').value.trim();if(!p||!cur){toast('먼저 가수를 골라 주세요');return}
-  var a=fvGet().filter(function(x){return x.p!==p});var ly='';try{ly=lyrText()}catch(e){}a.unshift({a:cur.n+(mix?' × '+mix.n:''),t:(LS&&LS.title)||'',d:($('#cDesc')?$('#cDesc').textContent:'').trim(),p:p,l:ly,at:Date.now()});fvSet(a);fvRender();toast('저장했어요')});
+  var a=fvGet().filter(function(x){return x.p!==p});var ly='';try{ly=lyrText()}catch(e){}var _fl='';try{_fl=($('#flowNote')&&!$('#flowNote').hidden)?$('#flowNote').textContent.trim():''}catch(e){}var _tt='';try{_tt=($('#lyTitle')&&$('#lyTitle').value.trim())||(LS&&LS.title)||''}catch(e){}a.unshift({a:cur.n+(mix?' × '+mix.n:''),t:_tt,d:($('#cDesc')?$('#cDesc').textContent:'').trim(),fl:_fl,p:p,l:ly,at:Date.now()});fvSet(a);fvRender();toast('⭐ 저장했어요 · 맨 위 "내가 고른 곡"에 있어요')});
+function fvTop(){var a=fvGet(),b=$('#favTop');if(!b)return;b.hidden=!a.length;$('#favCnt').textContent=a.length?'· '+a.length+'곡':'';$('#favList2').innerHTML=a.map(function(x,i){var dt=x.at?new Date(x.at):null,ds=dt?(dt.getMonth()+1)+'/'+dt.getDate():'';return '<div style="display:flex;flex-direction:column;gap:5px;padding:10px 12px;border:1px solid var(--line2);border-radius:12px"><b style="font-size:14px">'+esc(x.t||'(제목 없음)')+'</b><span class="note sm" style="margin:0">'+esc(x.a||'')+(ds?' · '+ds:'')+'</span>'+(x.fl?'<span class="note sm" style="margin:0">'+esc(x.fl)+'</span>':'')+'<span class="sfrow"><button type="button" class="b-main" data-fv="t'+i+'">제목 복사</button><button type="button" class="b-main" data-fv="c'+i+'">스타일 복사</button>'+(x.l?'<button type="button" class="b-main" data-fv="l'+i+'">가사 복사</button>':'')+'<button type="button" class="b-sub" data-fv="d'+i+'">삭제</button></span></div>'}).join('')}
+(function(){var c=$('#cStar');if(c)c.addEventListener('click',function(){var f=$('#favSave');if(f)f.click()});var l2=$('#favList2');if(l2)l2.addEventListener('click',function(e){var b=e.target.closest('button[data-fv]');if(!b)return;var k=b.dataset.fv,i=+k.slice(1),a=fvGet();if(!a[i])return;if(k[0]==='t'){copy(a[i].t||'','저장한 제목을 복사했어요')}else if(k[0]==='c'){copy(a[i].p,'저장한 스타일을 복사했어요')}else if(k[0]==='l'){copy(a[i].l||'','저장한 가사를 복사했어요')}else if(k[0]==='d'){a.splice(i,1);fvSet(a);fvRender()}})})();
 $('#favList').addEventListener('click',function(e){var b=e.target.closest('button[data-fv]');if(!b)return;var k=b.dataset.fv,i=+k.slice(1),a=fvGet();if(!a[i])return;
   if(k[0]==='c'){copy(a[i].p,'저장한 스타일을 복사했어요')}else if(k[0]==='l'){copy(a[i].l||'','저장한 가사를 복사했어요')}else if(k[0]==='f'){copy('제목: '+(a[i].t||'')+'\n\n[Style of Music]\n'+a[i].p+'\n\n[Lyrics]\n'+(a[i].l||''),'제목+스타일+가사를 복사했어요')}else{a.splice(i,1);fvSet(a);fvRender()}});
 fvRender();
