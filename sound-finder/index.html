@@ -1353,11 +1353,30 @@ var FLMAP=typeof WeakMap==='function'?new WeakMap():null,FLSTR={},FLLAST=-1;
 function flowBallad(){try{var st=(document.getElementById('cPhrase')||{}).value||'';return (RC&&(/^pp_ballad100$/.test(RC.id||'')||(/^pp_trend$/.test(RC.id||'')&&window.__sfVi>=100)))||(/\bballad\b/i.test(st)&&!/\b(?:upbeat|dance|party|bouncy)\b/i.test(st))}catch(e){return false}}
 function flowPick(){var A=[];FLOWS.forEach(function(f,i){if(!flowBallad()||f.b)A.push(i)});var n=A[Math.floor(Math.random()*A.length)];if(A.length>1&&n===FLLAST)n=A[(A.indexOf(n)+1)%A.length];FLLAST=n;return n}
 function curFlow(){try{if(lInst())return null;var key=(tone==='story'&&LS&&LS.story)?LS.story:null,i;if(key&&FLMAP){i=FLMAP.get(key);if(i==null){i=flowPick();FLMAP.set(key,i)}}else{var sk=String((LS&&LS.texts&&LS.texts.chorus)||'')+'|'+String((LS&&LS.texts&&LS.texts.verse1)||'').slice(0,20);i=FLSTR[sk];if(i==null){i=FLSTR[sk]=flowPick()}}return FLOWS[i]||null}catch(e){return null}}
-function flowNote(){try{var e=document.getElementById('flowNote');if(!e)return;var f=curFlow();var o=curOpen();e.hidden=!f&&!o;e.textContent=(o?'🎬 시작: '+o.n:'')+(o&&f?' · ':'')+(f?'🌊 흐름: '+f.n:'')}catch(x){}}
+
+/* 💥 중간 한 방 — 2절·2번째 후렴 쪽에 곡마다 2가지 자동 (흐름과 안 부딪히게) */
+var MIDS=[
+ {k:'hook',n:'후렴 뒤 악기 멜로디',x:[11],t:'',h:{}},
+ {k:'drum',n:'2절부터 드럼',x:[0,9,10],t:'drums enter at the second verse',h:{verse2:'drums enter for the first time, the groove lifts'}},
+ {k:'stop',n:'후렴 직전 1박자 멈춤',x:[],t:'one beat of silence right before each chorus',h:{pre:'builds, then one beat of total silence',pre2:'builds higher, then one beat of total silence'}},
+ {k:'c2',n:'2번째 후렴 더 크게',x:[],t:'second chorus bigger than the first, with a soaring counter-melody',h:{chorus2:'bigger than the first chorus, a soaring counter-melody and harmonies join'}},
+ {k:'v2',n:'2절 멜로디 변주',x:[9],t:'second verse with a varied, higher melody',h:{verse2:'melody varies, sung a little higher and more urgent'}}];
+var MHI_B=[['일렉 기타','electric guitar'],['첼로','cello'],['바이올린','violin'],['휘파람','whistled'],['피아노','piano'],['어쿠스틱 기타','acoustic guitar']];
+var MHI_U=MHI_B.concat([['신스','synth'],['색소폰','saxophone']]);
+var MDMAP=typeof WeakMap==='function'?new WeakMap():null,MDSTR={},MDLAST='';
+function midPick(){var f=curFlow(),fi=f?FLOWS.indexOf(f):-1,A=[];MIDS.forEach(function(m,i){if(m.x.indexOf(fi)<0)A.push(i)});
+  var a=A[Math.floor(Math.random()*A.length)],B=A.filter(function(i){return i!==a}),b=B.length?B[Math.floor(Math.random()*B.length)]:-1;
+  var pair=[a,b].filter(function(x){return x>=0}).sort().join(',');if(pair===MDLAST&&B.length>1){b=B[(B.indexOf(b)+1)%B.length];pair=[a,b].sort().join(',')}MDLAST=pair;
+  var P=flowBallad()?MHI_B:MHI_U,ins=P[Math.floor(Math.random()*P.length)];return {m:[a,b].filter(function(x){return x>=0}),ins:ins}}
+function curMid(){try{if(lInst()||LX.arc)return null;var key=(tone==='story'&&LS&&LS.story)?LS.story:null,v;if(key&&MDMAP){v=MDMAP.get(key);if(!v){v=midPick();MDMAP.set(key,v)}}else{var sk=String((LS&&LS.texts&&LS.texts.chorus)||'')+'|'+String((LS&&LS.texts&&LS.texts.verse1)||'').slice(0,20);v=MDSTR[sk];if(!v)v=MDSTR[sk]=midPick()}return v}catch(e){return null}}
+function midHint(id){try{var v=curMid();if(!v)return '';var o=[];v.m.forEach(function(i){var m=MIDS[i];if(m.k==='hook'){if(id==='verse2')o.push('opens with a short 4-bar '+(v.ins[1]==='whistled'?'whistled':v.ins[1])+' melody hook before the vocals')}else if(m.h[id])o.push(m.h[id])});return o.join(', ')}catch(e){return ''}}
+function midName(){var v=curMid();if(!v)return '';return v.m.map(function(i){var m=MIDS[i];return m.k==='hook'?'후렴 뒤 '+v.ins[0]+' 멜로디':m.n}).join(' + ')}
+function midTok(p){try{var v=curMid();if(!v)return p;var add=[];v.m.forEach(function(i){var m=MIDS[i],t=m.k==='hook'?((v.ins[1]==='whistled'?'whistled':v.ins[1])+' melody hook after the first chorus'):m.t;if(t&&p.indexOf(t)<0)add.push(t)});if(!add.length)return p;var t=p.split(', '),j=-1;t.forEach(function(x,i){if(j<0&&/^tempo \d+/i.test(x))j=i});if(j<0)j=t.length;Array.prototype.splice.apply(t,[j,0].concat(add));return t.join(', ')}catch(e){return p}}
+function flowNote(){try{var e=document.getElementById('flowNote');if(!e)return;var f=curFlow();var o=curOpen();e.hidden=!f&&!o;var _mn=midName();e.hidden=!f&&!o&&!_mn;e.textContent=[o?'🎬 시작: '+o.n:'',f?'🌊 흐름: '+f.n:'',_mn?'💥 중간: '+_mn:''].filter(Boolean).join(' · ')}catch(x){}}
 function flowTok(p){try{if(!lInst()&&p.indexOf('vocals within the first')<0){var _ts=p.split(', '),_j=-1;_ts.forEach(function(x,i){if(_j<0&&/^tempo \d+/i.test(x))_j=i});if(_j<0)_j=_ts.length;_ts.splice(_j,0,/starts instantly/i.test(p)?'vocals within the first 3 seconds':'starts instantly, vocals within the first 3 seconds');p=_ts.join(', ')}var f=curFlow();if(!f||!f.t||p.indexOf(f.t)>=0)return p;var t=p.split(', '),j=-1;t.forEach(function(x,i){if(j<0&&/^tempo \d+/i.test(x))j=i});if(j<0)j=t.length;t.splice(j,0,f.t);return t.join(', ')}catch(e){return p}}
 function formTidy(p){try{if(tone!=='story'||!FORM)return p;var t=p.split(', '),seen={},o=[];var hasV=t.some(function(x){return /\b(?:vocals|voice)\b/i.test(x)&&!/storytelling/i.test(x)});
   t.forEach(function(x){var n=x.toLowerCase();if(seen[n])return;seen[n]=1;if(hasV&&/^storytelling (?:(?:fe)?male )?vocal with clear diction$/i.test(x))return;o.push(x)});return o.join(', ')}catch(e){return p}}
-function build(){return autoWrap(function(){return formTidy(clearFix(flowTok(newMix(moodFix(formFix(genFix(voxSp(voxKid(huskApply(voxApply(build0())))))))))))})}
+function build(){return autoWrap(function(){return formTidy(clearFix(midTok(flowTok(newMix(moodFix(formFix(genFix(voxSp(voxKid(huskApply(voxApply(build0()))))))))))))})}
 function build0(){
   if(rcOn()){var _b=RC.ex?RC.en.split(', '):[rcVoice()].concat(RC.en.split(', ')),_t=qkTok();if(INX)_b=instSwap(_b);/*rapstyle*/LXE.styleTokens(LX).filter(function(x){return /rap verse|chant|echoing backing vocals|group vocals joining|a cappella ending|whispered double vocals|gospel choir swelling/i.test(x)}).reverse().forEach(function(x){_t.unshift(x)});_t.push('tempo '+RC.bpm+' bpm');if(ENG)_t.push('sung in English');else if(ko)_t.push('sung in Korean');while(_b.length>3&&_b.concat(_t).join(', ').length>(RC.q?520:200))_b.pop();return _b.concat(_t).join(', ')}
   var PC=prec(),parts=PC?PC.it.slice():baseItems(),tn=(tone&&TN[tone])?TN[tone]:null;
@@ -2131,7 +2150,8 @@ function lTitles(){
   if(tone==='story'&&!ENG&&LS.story)storyTitles();if(SYMM)symApply();
 }
 var ARC=LXE.ARC;
-function lHint(id){if(!LX.arc){if(id==='intro'){var _o=curOpen();if(_o)return _o.h}var _f=curFlow();if(_f&&_f.h&&_f.h[id])return _f.h[id]}if(LX.arc)return ARC[LY.secdef[id].hk]||'';if(!LS.hints)return '';var hk=LY.secdef[id].hk;if(tone&&TN[tone]&&TN[tone].hints[hk])return TN[tone].hints[hk];if(lDiary()&&D.diary.hints[hk])return D.diary.hints[hk];return (LY.hints[lGenre()]||{})[hk]||''}
+function lHint(id){var _b=lHint0(id);if(LX.arc||id==='intro')return _b;var _m=midHint(id);if(!_m)return _b;if(!_b)return _m;if(_b.indexOf(_m)>=0)return _b;return _b+', '+_m}
+function lHint0(id){if(!LX.arc){if(id==='intro'){var _o=curOpen();if(_o)return _o.h}var _f=curFlow();if(_f&&_f.h&&_f.h[id])return _f.h[id]}if(LX.arc)return ARC[LY.secdef[id].hk]||'';if(!LS.hints)return '';var hk=LY.secdef[id].hk;if(tone&&TN[tone]&&TN[tone].hints[hk])return TN[tone].hints[hk];if(lDiary()&&D.diary.hints[hk])return D.diary.hints[hk];return (LY.hints[lGenre()]||{})[hk]||''}
 function soloTag(){return LXE.soloTag(famKey([build()]))}
 function duetV(id){return LXE.duetV(id,cur&&pv(cur)==='male'?'male':'female')}
 function lTag(id){var d=LY.secdef[id],h=lHint(id),t=d.tag;var _vh=(d.key&&!/^rap/.test(d.key))?voiceHint():'';if(_vh&&cur.strong&&h)h=h.split(', ').filter(function(x){return !/^(soft|airy|gentle|delicate|intimate|whispered?|hushed)$/i.test(x)}).join(', ');if(_vh)h=_vh+(h?', '+h:'');if(ACAP&&!lInst()&&d.key!=='rapB'){var _ss=lSecs();if(id==='bridge')h='a cappella, voice alone, all instruments drop out, bare and intimate';else if(id==='chorusF')h=(_ss.indexOf('bridge')<0?'one a cappella line to open, then ':'')+'the full band returns with full force, big and powerful'+(h?', '+h:'')}if(VOXC&&id==='chorusF'&&!lInst())h=(h?h+', ':'')+"children's choir joins in";if(VOXT&&id==='chorusF'&&!lInst())h=(h?h+', ':'')+"voice trembling, nearly in tears";if(id==='solo')t=soloTag();if(LX.duet){var v=duetV(id);if(v)t+=' - '+v}return '['+t+(h?': '+h:'')+']'}
